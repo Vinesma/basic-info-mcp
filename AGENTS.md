@@ -166,3 +166,11 @@ docker compose up -d --build
     `test/dns-mock.ts` + `before`/`after` hooks) or they fail on real DNS.
   - `web-search`'s handler must `await` the fetch call — a sync handler that
     returns `textResult(webSearch(...))` fails typecheck.
+  - `notify` (Gotify): auth is the `X-Gotify-Key` header with the app token (not
+    Bearer, not a query param). Extras like `client::display` are only honored on
+    `POST /message` with an `application/json` body, so always send JSON. The base
+    URL comes from `GOTIFY_URL`/`GOTIFY_TOKEN` env (no SSRF guard, like
+    `web-search`). `priority` is 0-10 (0=silent, 1-3=icon, 4-7=+sound, 8-10=+vib);
+    omit it to use the app default. Failures throw `status <code>: <body excerpt>`.
+    The handler reads both env vars and returns a friendly `textResult` (no throw)
+    when either is missing.
