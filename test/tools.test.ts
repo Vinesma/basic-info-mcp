@@ -13,6 +13,7 @@ test("registers the expected tools", () => {
     "fetch-json",
     "fetch-page",
     "download-file",
+    "notify",
     "rss-feed",
   ]);
 });
