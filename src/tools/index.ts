@@ -7,6 +7,7 @@ import { convertUnits } from "./convert.js";
 import { webSearch } from "./web-search.js";
 import { fetchJson } from "./fetch-json.js";
 import { fetchPage } from "./fetch-page.js";
+import { fetchMarkdown } from "./fetch-markdown.js";
 import { downloadFile } from "./download-file.js";
 import { rssFeed } from "./rss-feed.js";
 import { notify } from "./notify.js";
@@ -140,7 +141,7 @@ export const tools: ToolDef[] = [
     name: "fetch-page",
     title: "Fetch Page",
     description:
-      "Fetch an HTML page and return its clean, readable text (markup, scripts, and navigation stripped). Use when you need the readable content of a web page rather than the raw HTML. Content is capped by max_bytes.",
+      "Fetch an HTML page and return its clean, readable text (markup, scripts, and navigation stripped). Use when you need the readable content of a web page rather than the raw HTML. For raw markdown files, use fetch-markdown. Content is capped by max_bytes.",
     inputSchema: z.object({
       url: z.string().describe("URL of the page to fetch."),
       max_bytes: z
@@ -157,10 +158,29 @@ export const tools: ToolDef[] = [
     },
   },
   {
+    name: "fetch-markdown",
+    title: "Fetch Markdown",
+    description:
+      "Fetch a markdown document and return its raw text. Use when you need the raw contents of a .md file rather than a rendered page (for HTML pages, use fetch-page). Accepts any text/* response (covers text/markdown and the text/plain served by raw.githubusercontent.com). Content is capped by max_bytes and truncated with a note when exceeded.",
+    inputSchema: z.object({
+      url: z.string().describe("URL of the markdown document to fetch."),
+      max_bytes: z
+        .number()
+        .int()
+        .positive()
+        .optional()
+        .default(100_000)
+        .describe("Maximum response body size in bytes before truncating."),
+    }),
+    handler: async ({ url, max_bytes }) => {
+      return textResult(await fetchMarkdown(url, { max_bytes }));
+    },
+  },
+  {
     name: "download-file",
     title: "Download File",
     description:
-      "Download a file from a URL and return it as a base64 data URI (data:<mime>;base64,...). Use when you need the raw bytes of a file (image, PDF, CSV, etc.) inline, e.g. for a sandboxed agent that cannot read a file the server wrote to disk. Capped by max_bytes.",
+      "Download a file from a URL and return it as a base64 data URI (data:<mime>;base64,...). Use when you need the raw bytes of a file (image, PDF, CSV, etc.) inline, e.g. for a sandboxed agent that cannot read a file the server wrote to disk. For raw markdown files, use fetch-markdown. Capped by max_bytes.",
     inputSchema: z.object({
       url: z.string().describe("URL of the file to download."),
       max_bytes: z
