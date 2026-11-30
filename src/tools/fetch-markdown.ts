@@ -41,7 +41,7 @@ export async function fetchMarkdown(
     }
 
     const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.toLowerCase().includes("text/")) {
+    if (!contentType.toLowerCase().startsWith("text/")) {
       throw new Error(
         `response is ${contentType || "unknown type"}, not text; ` +
           `use fetch-page for HTML, fetch-json for JSON, or download-file for raw bytes: ${url}`,
