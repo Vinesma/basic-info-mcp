@@ -166,6 +166,7 @@ docker compose up -d --build
     `test/dns-mock.ts` + `before`/`after` hooks) or they fail on real DNS.
   - `web-search`'s handler must `await` the fetch call — a sync handler that
     returns `textResult(webSearch(...))` fails typecheck.
+  - `fetch-markdown` returns the raw body verbatim (no HTML parsing). It accepts any `text/*` content type, which covers `text/markdown` and the `text/plain` that raw.githubusercontent.com serves for `.md` files; it rejects everything else with a hint pointing at `fetch-page`/`fetch-json`/`download-file`. The body has a UTF-8 BOM stripped. HTML-rendered markdown (e.g. GitHub README pages) is out of scope — that's `fetch-page`'s job.
   - `notify` (Gotify): auth is the `X-Gotify-Key` header with the app token (not
     Bearer, not a query param). Extras like `client::display` are only honored on
     `POST /message` with an `application/json` body, so always send JSON. The base

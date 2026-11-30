@@ -12,6 +12,7 @@ test("registers the expected tools", () => {
     "web-search",
     "fetch-json",
     "fetch-page",
+    "fetch-markdown",
     "download-file",
     "notify",
     "rss-feed",
@@ -58,7 +59,7 @@ test("web-search optional fields are absent from the JSON schema required array"
 });
 
 test("url tools omit logFields (log via url only)", () => {
-  for (const name of ["fetch-json", "fetch-page", "download-file", "rss-feed"]) {
+  for (const name of ["fetch-json", "fetch-page", "fetch-markdown", "download-file", "rss-feed"]) {
     const tool = tools.find((t) => t.name === name);
     assert.ok(tool, `${name} should be registered`);
     assert.equal(tool.logFields, undefined);
