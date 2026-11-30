@@ -6,22 +6,24 @@ services:
     image: basic-info-mcp:latest
     container_name: basic-info-mcp
     user: "1000:1000"
+    # host:container — the left side is the published host port (change freely, e.g. "9933:8080");
+    # the right side must stay in sync with PORT (app listens there inside the container).
+    # Same-network containers connect directly on the right-side port.
     ports:
-      - "8080:8080"
+      - "9933:8080"
     environment:
       NODE_ENV: production
       DOCKER: yes
       HOST: 0.0.0.0
+      PORT: "${PORT:-8080}"
       HOME: /home/node
     volumes:
       - ${HOME}:/home/node
     healthcheck:
       test:
         [
-          "CMD",
-          "node",
-          "-e",
-          "fetch('http://127.0.0.1:8080/health').then(r => r.json()).then(j => process.exit(j.jsonrpc ? 0 : 1)).catch(() => process.exit(1))",
+          "CMD-SHELL",
+          'node -e "fetch(''http://127.0.0.1:'' + (process.env.PORT || 8080) + ''/health'').then(r => r.json()).then(j => process.exit(j.jsonrpc ? 0 : 1)).catch(() => process.exit(1))"',
         ]
       interval: 30s
       timeout: 5s
