@@ -7,6 +7,7 @@
 // text/plain; the content-type gate accepts any text/* response.
 
 import { closeDispatcher, resolveAndValidate } from "./ssrf.js";
+import { truncateToBytes } from "./truncate.js";
 import undici, { type RequestInit as UndiciInit } from "undici";
 
 type FetchInit = UndiciInit;
@@ -55,7 +56,7 @@ export async function fetchMarkdown(
 
     const byteLength = new TextEncoder().encode(body).length;
     if (byteLength > maxBytes) {
-      const truncated = body.slice(0, maxBytes);
+      const truncated = truncateToBytes(body, maxBytes);
       return `${truncated}\n\n[truncated: exceeds ${maxBytes} bytes (${byteLength} bytes)]`;
     }
 

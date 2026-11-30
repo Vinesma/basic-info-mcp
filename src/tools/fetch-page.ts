@@ -6,6 +6,7 @@
 import { JSDOM } from "jsdom";
 
 import { closeDispatcher, resolveAndValidate } from "./ssrf.js";
+import { truncateToBytes } from "./truncate.js";
 import undici, { type RequestInit as UndiciInit } from "undici";
 
 type FetchInit = UndiciInit;
@@ -151,7 +152,7 @@ export async function fetchPage(url: string, params: FetchPageParams = {}): Prom
 
   const byteLength = new TextEncoder().encode(text).length;
   if (byteLength > maxBytes) {
-    const truncated = text.slice(0, maxBytes);
+    const truncated = truncateToBytes(text, maxBytes);
     return `${truncated}\n\n[truncated: exceeds ${maxBytes} bytes (${byteLength} bytes)]`;
   }
 

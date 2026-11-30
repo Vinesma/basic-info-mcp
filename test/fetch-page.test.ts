@@ -70,6 +70,21 @@ test("truncates text over max_bytes", async () => {
   }
 });
 
+test("truncates multibyte text at a byte boundary", async () => {
+  undici.fetch = async () =>
+    htmlPage("<body><p>" + "字".repeat(500) + "</p></body>") as undici.Response;
+  try {
+    const out = await fetchPage("https://example.com/big", { max_bytes: 200 });
+    const noteIdx = out.indexOf("[truncated:");
+    const truncated = out.slice(0, noteIdx);
+    const byteLength = new TextEncoder().encode(truncated).length;
+    assert.ok(byteLength <= 200, `truncated is ${byteLength} bytes, expected <= 200`);
+    assert.match(out, /\[truncated: exceeds 200 bytes/);
+  } finally {
+    undici.fetch = async () => htmlPage("<body></body>");
+  }
+});
+
 test("is registered in the tool list", async () => {
   const tool = tools.find((t) => t.name === "fetch-page");
   assert.ok(tool, "fetch-page should be registered");
