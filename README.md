@@ -17,7 +17,7 @@ npm start
 docker compose up -d --build
 ```
 
-Will set up everything. The server will be exposed in the port provided in `.env`.
+Will set up everything. The server listens on `PORT` (default 8080) inside the container; to change the published host port, edit the left side of the `ports:` entry in `docker-compose.yml` (e.g. `"9090:8080"`).
 
 Docker requires a network:
 
