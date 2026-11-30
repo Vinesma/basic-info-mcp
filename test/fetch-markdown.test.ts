@@ -89,6 +89,21 @@ test("truncates body over max_bytes", async () => {
   }
 });
 
+test("truncates multibyte body at a byte boundary", async () => {
+  const cjk = "字".repeat(500); // 3 UTF-8 bytes each
+  undici.fetch = async () => markdownResponse(cjk) as undici.Response;
+  try {
+    const out = await fetchMarkdown("https://example.com/big.md", { max_bytes: 200 });
+    const noteIdx = out.indexOf("[truncated:");
+    const truncated = out.slice(0, noteIdx);
+    const byteLength = new TextEncoder().encode(truncated).length;
+    assert.ok(byteLength <= 200, `truncated is ${byteLength} bytes, expected <= 200`);
+    assert.match(out, /\[truncated: exceeds 200 bytes/);
+  } finally {
+    undici.fetch = async () => markdownResponse("") as undici.Response;
+  }
+});
+
 test("is registered in the tool list", async () => {
   const tool = tools.find((t) => t.name === "fetch-markdown");
   assert.ok(tool, "fetch-markdown should be registered");
